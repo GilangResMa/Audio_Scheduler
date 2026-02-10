@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="AudioScheduler" default="jar" basedir=".">
+    
+    <property name="src.dir" value="src"/>
+    <property name="build.dir" value="build"/>
+    <property name="classes.dir" value="${build.dir}/classes"/>
+    <property name="dist.dir" value="dist"/>
+    <property name="lib.dir" value="lib"/>
+    <property name="jar.name" value="AudioScheduler.jar"/>
+    <property name="main.class" value="AudioScheduler"/>
+    
+    <path id="classpath">
+        <fileset dir="${lib.dir}">
+            <include name="**/*.jar"/>
+        </fileset>
+    </path>
+    
+    <target name="init">
+        <mkdir dir="${build.dir}"/>
+        <mkdir dir="${classes.dir}"/>
+        <mkdir dir="${dist.dir}"/>
+        <mkdir dir="${lib.dir}"/>
+    </target>
+    
+    <target name="clean">
+        <delete dir="${build.dir}"/>
+        <delete dir="${dist.dir}"/>
+    </target>
+    
+    <target name="compile" depends="init">
+        <javac srcdir="${src.dir}" 
+               destdir="${classes.dir}"
+               includeantruntime="false"
+               encoding="UTF-8"
+               source="11"
+               target="11">
+            <classpath refid="classpath"/>
+        </javac>
+        
+        <copy todir="${classes.dir}">
+            <fileset dir="${src.dir}">
+                <include name="**/*.jpg"/>
+                <include name="**/*.png"/>
+                <include name="**/*.gif"/>
+                <include name="**/*.mp3"/>
+                <include name="**/*.wav"/>
+            </fileset>
+        </copy>
+    </target>
+    
+    <target name="jar" depends="compile">
+        <unzip dest="${classes.dir}">
+            <fileset dir="${lib.dir}">
+                <include name="**/*.jar"/>
+            </fileset>
+        </unzip>
+        
+        <jar destfile="${dist.dir}/${jar.name}" basedir="${classes.dir}">
+            <manifest>
+                <attribute name="Main-Class" value="${main.class}"/>
+                <attribute name="Class-Path" value="."/>
+            </manifest>
+        </jar>
+        
+        <echo message="JAR created: ${dist.dir}/${jar.name}"/>
+    </target>
+    
+    <target name="jar-simple" depends="compile">
+        <jar destfile="${dist.dir}/${jar.name}" basedir="${classes.dir}">
+            <manifest>
+                <attribute name="Main-Class" value="${main.class}"/>
+                <attribute name="Class-Path" value="lib/json-simple-1.1.1.jar lib/jlayer-1.0.1.jar"/>
+            </manifest>
+        </jar>
+        <echo message="Simple JAR created: ${dist.dir}/${jar.name}"/>
+        <echo message="Remember to copy lib/ folder alongside the JAR!"/>
+    </target>
+    
+    <target name="run" depends="jar">
+        <java jar="${dist.dir}/${jar.name}" fork="true"/>
+    </target>
+    
+    <target name="help">
+        <echo message="Available targets:"/>
+        <echo message="  clean       - Delete build and dist directories"/>
+        <echo message="  compile     - Compile Java source files"/>
+        <echo message="  jar         - Create executable JAR with dependencies"/>
+        <echo message="  jar-simple  - Create JAR (needs lib/ folder)"/>
+        <echo message="  run         - Run the application"/>
+        <echo message="  help        - Show this help message"/>
+    </target>
+    
+</project>
